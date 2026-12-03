@@ -50,7 +50,7 @@ if len(image_numbers) == 0:
 else:
     image_count = max(image_numbers) + 1
 
-target_count = 500
+target_count = 300
 total_images = len(image_numbers)
 
 cap = cv2.VideoCapture(0)
@@ -60,7 +60,7 @@ if not cap.isOpened():
     sys.exit()
 
 auto_capture = False
-capture_interval = 1.0
+capture_interval = 2.0
 last_capture_time = 0
 
 while True:
