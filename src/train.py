@@ -1,11 +1,37 @@
 import torch
 import os
 import numpy as np
+import matplotlib.pyplot as plt
 from sklearn.metrics import confusion_matrix, classification_report
 import torch.nn as nn
 import torch.optim as optim
 from model import KatonCNN
 from torch.utils.data import TensorDataset, DataLoader
+from torchvision import transforms
+
+class AugmentedDataset(torch.utils.data.Dataset):
+    def __init__(self, images, labels, transform=None):
+        self.images = images
+        self.labels = labels
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.labels)
+
+    def __getitem__(self, index):
+        image = self.images[index]
+        label = self.labels[index]
+
+        if self.transform:
+            image = self.transform(image)
+
+        return image, label
+
+train_augmentation = transforms.Compose([
+    transforms.RandomRotation(degrees = 8),
+    transforms.ColorJitter(brightness = 0.15, contrast = 0.15),
+    transforms.RandomAffine(degrees = 0, translate = (0.04, 0.04))
+])
 
 model = KatonCNN()
 criterion = nn.CrossEntropyLoss()
@@ -22,11 +48,12 @@ validation_data = torch.load(
     weights_only = True
 )
 
-# Create TensorDatasets
-train_dataset = TensorDataset(
+train_dataset = AugmentedDataset(
     train_data["images"],
-    train_data["labels"]
+    train_data["labels"],
+    transform = train_augmentation
 )
+
 
 validation_dataset = TensorDataset(
     validation_data["images"],
@@ -144,9 +171,9 @@ class_names = [
     "boar", "horse", "tiger", "other"
 ]
 
-print("\nClassification Report:")
 print(classification_report(
     all_labels,
     all_predictions,
-    target_names=class_names
+    target_names = class_names,
+    zero_division = 0
 ))
