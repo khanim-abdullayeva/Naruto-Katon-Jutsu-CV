@@ -1,0 +1,91 @@
+
+import torch
+import matplotlib.pyplot as plt
+from model import KatonCNN
+
+# Class labels
+class_names = [
+    "snake", "ram", "monkey",
+    "boar", "horse", "tiger", "other"
+]
+
+# Load validation dataset
+validation_data = torch.load(
+    "data/validation_dataset.pt",
+    weights_only = True
+)
+
+images = validation_data["images"]
+labels = validation_data["labels"]
+
+# Load trained model
+model = KatonCNN()
+
+model.load_state_dict(
+    torch.load(
+        "katon_augmented_model.pth",
+        weights_only = True
+    )
+)
+
+model.eval()
+
+# Make predictions
+all_predictions = []
+
+with torch.no_grad():
+
+    for i in range(0, len(images), 16):
+
+        batch_images = images[i:i + 16]
+
+        outputs = model(batch_images)
+
+        predictions = torch.argmax(outputs, dim = 1)
+
+        all_predictions.extend(predictions.tolist())
+
+# Display selected misclassified images
+def show_errors(true_class, predicted_class, title):
+
+    error_indices = [
+        i for i in range(len(labels))
+        if labels[i].item() == true_class
+        and all_predictions[i] == predicted_class
+    ]
+
+    print(f"\n{title}: {len(error_indices)} images")
+
+    if len(error_indices) == 0:
+        print("No matching errors found.")
+        return
+
+    selected_indices = error_indices[:12]
+
+    fig, axes = plt.subplots(3, 4, figsize = (12, 9))
+
+    for ax, index in zip(axes.flat, selected_indices):
+
+        image = images[index].permute(1, 2, 0)
+
+        ax.imshow(image.numpy())
+
+        ax.set_title(
+            f"True: {class_names[true_class]}\n"
+            f"Predicted: {class_names[predicted_class]}"
+        )
+
+        ax.axis("off")
+
+    for ax in axes.flat[len(selected_indices):]:
+        ax.axis("off")
+
+    plt.suptitle(title)
+    plt.tight_layout()
+    plt.show()
+
+
+# Analyze important confusion patterns
+show_errors(6, 5, "Other predicted as Tiger")
+show_errors(6, 0, "Other predicted as Snake")
+show_errors(5, 0, "Tiger predicted as Snake")
