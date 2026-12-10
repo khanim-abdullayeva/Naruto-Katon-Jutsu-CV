@@ -1,7 +1,6 @@
 import torch
 import os
 import numpy as np
-import matplotlib.pyplot as plt
 from sklearn.metrics import confusion_matrix, classification_report
 import torch.nn as nn
 import torch.optim as optim
@@ -28,9 +27,19 @@ class AugmentedDataset(torch.utils.data.Dataset):
         return image, label
 
 train_augmentation = transforms.Compose([
-    transforms.RandomRotation(degrees = 8),
-    transforms.ColorJitter(brightness = 0.15, contrast = 0.15),
-    transforms.RandomAffine(degrees = 0, translate = (0.04, 0.04))
+    transforms.RandomRotation(
+        degrees = 8,
+        fill = 0.9
+    ),
+    transforms.ColorJitter(
+        brightness = 0.15,
+        contrast = 0.15
+    ),
+    transforms.RandomAffine(
+        degrees = 0,
+        translate = (0.04, 0.04),
+        fill = 0.9
+    )
 ])
 
 model = KatonCNN()
@@ -177,3 +186,10 @@ print(classification_report(
     target_names = class_names,
     zero_division = 0
 ))
+
+torch.save(
+    model.state_dict(),
+    "katon_augmented_model.pth"
+)
+
+print("Model saved successfully!")
