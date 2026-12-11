@@ -74,24 +74,15 @@ def test_occlusion(name, regions):
     print(f"Tiger probability: {tiger_probability:.4f}")
 
 
-# Finger-only occlusion tests
+left_fingers = (63, 88, 35, 57)
+right_fingers = (62, 85, 90, 110)
+
+test_occlusion("Image-left four fingers masked", [left_fingers])
+test_occlusion("Image-right four fingers masked", [right_fingers])
 
 test_occlusion(
-    "Left fingers masked",
-    [(60, 110, 35, 65)]
-)
-
-test_occlusion(
-    "Right fingers masked",
-    [(60, 110, 80, 115)]
-)
-
-test_occlusion(
-    "Both fingers masked",
-    [
-        (60, 110, 35, 65),
-        (60, 110, 80, 115)
-    ]
+    "Both four fingers masked",
+    [left_fingers, right_fingers]
 )
 
 # Display selected image with coordinates
@@ -107,5 +98,23 @@ plt.grid()
 plt.xlabel("X coordinates")
 plt.ylabel("Y coordinates")
 plt.title("Selected image - coordinate reference")
+
+plt.gca().add_patch(
+    plt.Rectangle(
+        (35, 63), 22, 25,
+        linewidth = 2,
+        edgecolor = "red",
+        facecolor = "none"
+    )
+)
+
+plt.gca().add_patch(
+    plt.Rectangle(
+        (90, 62), 20, 23,
+        linewidth = 2,
+        edgecolor = "blue",
+        facecolor = "none"
+    )
+)
 
 plt.show()
