@@ -1,6 +1,7 @@
 
 import torch
 import matplotlib.pyplot as plt
+import matplotlib.patches as patches
 from model import KatonCNN
 
 class_names = ["snake", "ram", "monkey", "boar", "horse", "tiger", "other"]
@@ -21,33 +22,33 @@ model.load_state_dict(
 )
 model.eval()
 
-# Find the first Other -> Tiger error
-error_index = None
+# Find the first correctly classified Tiger image
+sample_index = None
 
 with torch.no_grad():
     for i in range(len(images)):
         outputs = model(images[i].unsqueeze(0))
         prediction = outputs.argmax(dim = 1).item()
 
-        if labels[i].item() == 6 and prediction == 5:
-            error_index = i
+        if labels[i].item() == 5 and prediction == 5:
+            sample_index = i
             break
 
-if error_index is None:
-    raise ValueError("No Other -> Tiger errors found.")
+if sample_index is None:
+    raise ValueError("No correctly classified Tiger images found.")
 
 # Select the image
-input_image = images[error_index].unsqueeze(0)
+input_image = images[sample_index].unsqueeze(0)
 
 # Get original prediction probabilities
 with torch.no_grad():
     outputs = model(input_image)
     probabilities = torch.softmax(outputs, dim = 1)[0]
 
-print("Image index:", error_index)
-print("Actual class: other")
+print("Image index:", sample_index)
+print("Actual class: tiger")
 print("Predicted class:", class_names[outputs.argmax(dim = 1).item()])
-print("\nClass probabilities:")
+print("\nOriginal class probabilities:")
 
 for name, probability in zip(class_names, probabilities):
     print(f"{name}: {probability.item():.4f}")
@@ -63,58 +64,50 @@ def test_occlusion(name, regions):
 
     with torch.no_grad():
         masked_outputs = model(masked_image)
-        masked_probabilities = torch.softmax(masked_outputs, dim=1)[0]
+        masked_probabilities = torch.softmax(masked_outputs, dim = 1)[0]
 
-    tiger_probability = masked_probabilities[5].item()
-
-    predicted_class = masked_outputs.argmax(dim=1).item()
+    predicted_class = masked_outputs.argmax(dim = 1).item()
 
     print(f"\n{name}")
     print(f"Predicted: {class_names[predicted_class]}")
-    print(f"Tiger probability: {tiger_probability:.4f}")
+    print("Class probabilities:")
+
+    for class_name, probability in zip(class_names, masked_probabilities):
+        print(f"{class_name}: {probability.item():.4f}")
 
 
-left_fingers = (63, 88, 35, 57)
-right_fingers = (62, 85, 90, 110)
-
-test_occlusion("Image-left four fingers masked", [left_fingers])
-test_occlusion("Image-right four fingers masked", [right_fingers])
+# Combined four-finger region
+combined_fingers = (25, 65, 50, 70)
 
 test_occlusion(
-    "Both four fingers masked",
-    [left_fingers, right_fingers]
+    "Both hands' combined finger region masked",
+    [combined_fingers]
 )
 
-# Display selected image with coordinates
+
+# Display selected image with coordinates and masking region
 original = input_image.squeeze().permute(1, 2, 0).numpy()
 
-plt.figure(figsize = (9, 9))
-plt.imshow(original)
+fig, ax = plt.subplots(figsize = (9, 9))
+ax.imshow(original)
 
-plt.xticks(range(0, 129, 10))
-plt.yticks(range(0, 129, 10))
-
-plt.grid()
-plt.xlabel("X coordinates")
-plt.ylabel("Y coordinates")
-plt.title("Selected image - coordinate reference")
-
-plt.gca().add_patch(
-    plt.Rectangle(
-        (35, 63), 22, 25,
-        linewidth = 2,
-        edgecolor = "red",
-        facecolor = "none"
-    )
+rectangle = patches.Rectangle(
+    (50, 25),
+    20,
+    40,
+    linewidth = 2,
+    edgecolor = "red",
+    facecolor = "none"
 )
 
-plt.gca().add_patch(
-    plt.Rectangle(
-        (90, 62), 20, 23,
-        linewidth = 2,
-        edgecolor = "blue",
-        facecolor = "none"
-    )
-)
+ax.add_patch(rectangle)
+
+ax.set_xticks(range(0, 129, 10))
+ax.set_yticks(range(0, 129, 10))
+
+ax.grid()
+ax.set_xlabel("X coordinates")
+ax.set_ylabel("Y coordinates")
+ax.set_title("Tiger image - combined finger region")
 
 plt.show()
