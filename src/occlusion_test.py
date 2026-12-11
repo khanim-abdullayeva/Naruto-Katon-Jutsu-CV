@@ -50,3 +50,50 @@ print("\nClass probabilities:")
 
 for name, probability in zip(class_names, probabilities):
     print(f"{name}: {probability.item():.4f}")
+
+
+# Occlusion test
+def test_occlusion(name, regions):
+    masked_image = input_image.clone()
+
+    # Replace selected regions with neutral gray
+    for y1, y2, x1, x2 in regions:
+        masked_image[:, :, y1:y2, x1:x2] = 0.5
+
+    with torch.no_grad():
+        masked_outputs = model(masked_image)
+        masked_probabilities = torch.softmax(masked_outputs, dim=1)[0]
+
+    tiger_probability = masked_probabilities[5].item()
+
+    predicted_class = masked_outputs.argmax(dim=1).item()
+
+    print(f"\n{name}")
+    print(f"Predicted: {class_names[predicted_class]}")
+    print(f"Tiger probability: {tiger_probability:.4f}")
+
+
+# Face region
+test_occlusion(
+    "Face masked",
+    [(20, 78, 43, 87)]
+)
+
+# Both hands
+test_occlusion(
+    "Hands masked",
+    [
+        (57, 113, 30, 62),
+        (57, 113, 77, 110)
+    ]
+)
+
+# Background regions
+test_occlusion(
+    "Background masked",
+    [
+        (0, 20, 0, 128),
+        (20, 128, 0, 20),
+        (20, 128, 112, 128)
+    ]
+)
