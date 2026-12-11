@@ -1,5 +1,6 @@
 
 import torch
+import matplotlib.pyplot as plt
 from model import KatonCNN
 
 class_names = ["snake", "ram", "monkey", "boar", "horse", "tiger", "other"]
@@ -73,27 +74,38 @@ def test_occlusion(name, regions):
     print(f"Tiger probability: {tiger_probability:.4f}")
 
 
-# Face region
+# Finger-only occlusion tests
+
 test_occlusion(
-    "Face masked",
-    [(20, 78, 43, 87)]
+    "Left fingers masked",
+    [(60, 110, 35, 65)]
 )
 
-# Both hands
 test_occlusion(
-    "Hands masked",
+    "Right fingers masked",
+    [(60, 110, 80, 115)]
+)
+
+test_occlusion(
+    "Both fingers masked",
     [
-        (57, 113, 30, 62),
-        (57, 113, 77, 110)
+        (60, 110, 35, 65),
+        (60, 110, 80, 115)
     ]
 )
 
-# Background regions
-test_occlusion(
-    "Background masked",
-    [
-        (0, 20, 0, 128),
-        (20, 128, 0, 20),
-        (20, 128, 112, 128)
-    ]
-)
+# Display selected image with coordinates
+original = input_image.squeeze().permute(1, 2, 0).numpy()
+
+plt.figure(figsize = (9, 9))
+plt.imshow(original)
+
+plt.xticks(range(0, 129, 10))
+plt.yticks(range(0, 129, 10))
+
+plt.grid()
+plt.xlabel("X coordinates")
+plt.ylabel("Y coordinates")
+plt.title("Selected image - coordinate reference")
+
+plt.show()
