@@ -1,5 +1,7 @@
 
 import torch
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
 from model import KatonCNN
 
 class_names = ["snake", "ram", "monkey", "boar", "horse", "tiger", "other"]
@@ -34,6 +36,50 @@ finger_regions = {
     1541: (88, 109, 50, 90)
 }
 
+fig, axes = plt.subplots(1, 5, figsize = (20, 7))
+
+for ax, index in zip(axes, sample_indices):
+
+    image = images[index].permute(1, 2, 0).numpy()
+    ax.imshow(image)
+
+    x1, x2, y1, y2 = finger_regions[index]
+
+    # Red: finger region
+    finger_rect = patches.Rectangle(
+        (x1, y1),
+        x2 - x1,
+        y2 - y1,
+        linewidth = 2,
+        edgecolor = "red",
+        facecolor = "none"
+    )
+
+    # Blue: background region, same dimensions
+    bg_x1 = 0
+    bg_x2 = x2 - x1
+
+    background_rect = patches.Rectangle(
+        (bg_x1, y1),
+        bg_x2,
+        y2 - y1,
+        linewidth = 2,
+        edgecolor = "blue",
+        facecolor = "none"
+    )
+
+    ax.add_patch(finger_rect)
+    ax.add_patch(background_rect)
+
+    ax.set_title(f"Index: {index}")
+    ax.set_xticks(range(0, 129, 20))
+    ax.set_yticks(range(0, 129, 20))
+    ax.grid()
+
+plt.tight_layout()
+plt.show()
+
+raise SystemExit
 
 # Run occlusion analysis on all 5 images
 print("FINGER-LEVEL OCCLUSION ANALYSIS")
