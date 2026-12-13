@@ -103,3 +103,33 @@ def show_errors(true_class, predicted_class, title):
 show_errors(6, 5, "Other predicted as Tiger")
 show_errors(6, 0, "Other predicted as Snake")
 show_errors(5, 0, "Tiger predicted as Snake")
+
+def show_image_with_grid(index):
+
+    image = images[index].permute(1, 2, 0)
+
+    fig, ax = plt.subplots(figsize = (8, 8))
+
+    ax.imshow(image.numpy())
+
+    ax.set_xticks(range(0, 129, 10))
+    ax.set_yticks(range(0, 129, 10))
+
+    ax.grid(
+        True,
+        color = "yellow",
+        linewidth = 0.5,
+        alpha = 0.7
+    )
+
+    ax.set_xlim(0, 127)
+    ax.set_ylim(127, 0)
+
+    ax.set_title(f"Index: {index}")
+
+    plt.show()
+
+
+# Display Tiger -> Snake samples
+for index in [1456, 1529, 1622, 1685, 1751]:
+    show_image_with_grid(index)
