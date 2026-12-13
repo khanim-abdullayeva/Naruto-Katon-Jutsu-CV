@@ -12,7 +12,7 @@ class_names = [
 # Load validation dataset
 validation_data = torch.load(
     "data/validation_dataset.pt",
-    weights_only = True
+    weights_only=True
 )
 
 images = validation_data["images"]
@@ -41,9 +41,10 @@ with torch.no_grad():
 
         outputs = model(batch_images)
 
-        predictions = torch.argmax(outputs, dim = 1)
+        predictions = torch.argmax(outputs, dim=1)
 
         all_predictions.extend(predictions.tolist())
+
 
 # Display selected misclassified images
 def show_errors(true_class, predicted_class, title):
@@ -60,9 +61,24 @@ def show_errors(true_class, predicted_class, title):
         print("No matching errors found.")
         return
 
-    selected_indices = error_indices[:12]
+    # Select 5 samples spread across all errors
+    if len(error_indices) <= 5:
+        selected_indices = error_indices
+    else:
+        positions = [
+            round(i * (len(error_indices) - 1) / 4)
+            for i in range(5)
+        ]
 
-    fig, axes = plt.subplots(3, 4, figsize = (12, 9))
+        selected_indices = [
+            error_indices[position]
+            for position in positions
+        ]
+
+    print("Selected indices:", selected_indices)
+
+    # Display images
+    fig, axes = plt.subplots(1, 5, figsize = (16, 4))
 
     for ax, index in zip(axes.flat, selected_indices):
 
@@ -71,19 +87,16 @@ def show_errors(true_class, predicted_class, title):
         ax.imshow(image.numpy())
 
         ax.set_title(
+            f"Index: {index}\n"
             f"True: {class_names[true_class]}\n"
             f"Predicted: {class_names[predicted_class]}"
         )
 
         ax.axis("off")
 
-    for ax in axes.flat[len(selected_indices):]:
-        ax.axis("off")
-
     plt.suptitle(title)
     plt.tight_layout()
     plt.show()
-    print("Selected indices:", selected_indices)
 
 
 # Analyze important confusion patterns
