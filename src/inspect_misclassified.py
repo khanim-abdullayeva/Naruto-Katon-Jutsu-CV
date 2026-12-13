@@ -83,6 +83,7 @@ def show_errors(true_class, predicted_class, title):
     plt.suptitle(title)
     plt.tight_layout()
     plt.show()
+    print("Selected indices:", selected_indices)
 
 
 # Analyze important confusion patterns
