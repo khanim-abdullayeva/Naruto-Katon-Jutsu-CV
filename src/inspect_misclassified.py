@@ -134,3 +134,44 @@ def show_image_with_grid(index):
 # Display Tiger -> Snake samples
 for index in [1456, 1529, 1622, 1685, 1751]:
     show_image_with_grid(index)
+
+
+finger_regions = {
+    1456: (66, 81, 60, 86),
+    1529: (61, 79, 54, 91),
+    1622: (54, 70, 38, 73),
+    1685: (75, 92, 29, 62),
+    1751: (55, 70, 26, 64)
+}
+
+def show_finger_regions(index):
+
+    image = images[index].permute(1, 2, 0)
+
+    x1, x2, y1, y2 = finger_regions[index]
+
+    fig, ax = plt.subplots(figsize=(8, 8))
+
+    ax.imshow(image.numpy())
+
+    rectangle = patches.Rectangle(
+        (x1, y1),
+        x2 - x1,
+        y2 - y1,
+        linewidth=2,
+        edgecolor="red",
+        facecolor="none"
+    )
+
+    ax.add_patch(rectangle)
+
+    ax.set_title(f"Index: {index} - Finger Region")
+
+    ax.set_xlim(0, 127)
+    ax.set_ylim(127, 0)
+
+    plt.show()
+
+
+for index in finger_regions:
+    show_finger_regions(index)
