@@ -1,6 +1,7 @@
 
 import torch
 import matplotlib.pyplot as plt
+import matplotlib.patches as patches
 from model import KatonCNN
 
 # Class labels
