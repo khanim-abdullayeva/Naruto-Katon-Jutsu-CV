@@ -70,7 +70,7 @@ def analyze_occlusion(index, region, test_name):
 
     masked_image[:, :, y1:y2, x1:x2] = 0.5
 
-    # Prediction after occlusion
+    # Prediction after occlusion.
     with torch.no_grad():
 
         masked_outputs = model(masked_image)
