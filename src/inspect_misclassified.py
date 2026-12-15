@@ -137,10 +137,10 @@ for index in [1456, 1529, 1622, 1685, 1751]:
 
 
 finger_regions = {
-    1456: (66, 81, 57, 86),
+    1456: (66, 81, 48, 79),
     1529: (61, 79, 54, 94),
     1622: (54, 70, 38, 73),
-    1685: (75, 92, 29, 62),
+    1685: (75, 92, 29, 57),
     1751: (55, 70, 26, 64)
 }
 
@@ -175,3 +175,4 @@ def show_finger_regions(index):
 
 for index in finger_regions:
     show_finger_regions(index)
+
