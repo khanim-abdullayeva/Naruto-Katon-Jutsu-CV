@@ -1,10 +1,7 @@
 
 import torch
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
 from model import KatonCNN
 
-# Class labels
 class_names = [
     "snake", "ram", "monkey",
     "boar", "horse", "tiger", "other"
@@ -13,7 +10,7 @@ class_names = [
 # Load validation dataset
 validation_data = torch.load(
     "data/validation_dataset.pt",
-    weights_only=True
+    weights_only = True
 )
 
 images = validation_data["images"]
@@ -31,111 +28,14 @@ model.load_state_dict(
 
 model.eval()
 
-# Make predictions
-all_predictions = []
 
-with torch.no_grad():
-
-    for i in range(0, len(images), 16):
-
-        batch_images = images[i:i + 16]
-
-        outputs = model(batch_images)
-
-        predictions = torch.argmax(outputs, dim=1)
-
-        all_predictions.extend(predictions.tolist())
+# Selected misclassified Tiger images
+sample_indices = [1456, 1529, 1622, 1685, 1751]
 
 
-# Display selected misclassified images
-def show_errors(true_class, predicted_class, title):
+# Coordinates: (x1, x2, y1, y2)
 
-    error_indices = [
-        i for i in range(len(labels))
-        if labels[i].item() == true_class
-        and all_predictions[i] == predicted_class
-    ]
-
-    print(f"\n{title}: {len(error_indices)} images")
-
-    if len(error_indices) == 0:
-        print("No matching errors found.")
-        return
-
-    # Select 5 samples spread across all errors
-    if len(error_indices) <= 5:
-        selected_indices = error_indices
-    else:
-        positions = [
-            round(i * (len(error_indices) - 1) / 4)
-            for i in range(5)
-        ]
-
-        selected_indices = [
-            error_indices[position]
-            for position in positions
-        ]
-
-    print("Selected indices:", selected_indices)
-
-    # Display images
-    fig, axes = plt.subplots(1, 5, figsize = (16, 4))
-
-    for ax, index in zip(axes.flat, selected_indices):
-
-        image = images[index].permute(1, 2, 0)
-
-        ax.imshow(image.numpy())
-
-        ax.set_title(
-            f"Index: {index}\n"
-            f"True: {class_names[true_class]}\n"
-            f"Predicted: {class_names[predicted_class]}"
-        )
-
-        ax.axis("off")
-
-    plt.suptitle(title)
-    plt.tight_layout()
-    plt.show()
-
-
-# Analyze important confusion patterns
-show_errors(6, 5, "Other predicted as Tiger")
-show_errors(6, 0, "Other predicted as Snake")
-show_errors(5, 0, "Tiger predicted as Snake")
-
-def show_image_with_grid(index):
-
-    image = images[index].permute(1, 2, 0)
-
-    fig, ax = plt.subplots(figsize = (8, 8))
-
-    ax.imshow(image.numpy())
-
-    ax.set_xticks(range(0, 129, 10))
-    ax.set_yticks(range(0, 129, 10))
-
-    ax.grid(
-        True,
-        color = "yellow",
-        linewidth = 0.5,
-        alpha = 0.7
-    )
-
-    ax.set_xlim(0, 127)
-    ax.set_ylim(127, 0)
-
-    ax.set_title(f"Index: {index}")
-
-    plt.show()
-
-
-# Display Tiger -> Snake samples
-for index in [1456, 1529, 1622, 1685, 1751]:
-    show_image_with_grid(index)
-
-
+# Finger regions
 finger_regions = {
     1456: (66, 81, 48, 79),
     1529: (61, 79, 54, 94),
@@ -144,35 +44,110 @@ finger_regions = {
     1751: (55, 70, 26, 64)
 }
 
-def show_finger_regions(index):
 
-    image = images[index].permute(1, 2, 0)
+def analyze_occlusion(index, region, test_name):
 
-    x1, x2, y1, y2 = finger_regions[index]
+    input_image = images[index].unsqueeze(0)
 
-    fig, ax = plt.subplots(figsize=(8, 8))
+    # Original prediction
+    with torch.no_grad():
 
-    ax.imshow(image.numpy())
+        original_outputs = model(input_image)
 
-    rectangle = patches.Rectangle(
-        (x1, y1),
-        x2 - x1,
-        y2 - y1,
-        linewidth=2,
-        edgecolor="red",
-        facecolor="none"
+        original_probabilities = torch.softmax(
+            original_outputs,
+            dim = 1
+        )[0]
+
+    original_prediction = original_outputs.argmax(dim = 1).item()
+
+    original_tiger_probability = original_probabilities[5].item()
+
+    # Mask selected region
+    masked_image = input_image.clone()
+
+    x1, x2, y1, y2 = region
+
+    masked_image[:, :, y1:y2, x1:x2] = 0.5
+
+    # Prediction after occlusion
+    with torch.no_grad():
+
+        masked_outputs = model(masked_image)
+
+        masked_probabilities = torch.softmax(
+            masked_outputs,
+            dim = 1
+        )[0]
+
+    masked_prediction = masked_outputs.argmax(dim = 1).item()
+
+    masked_tiger_probability = masked_probabilities[5].item()
+
+    change = (
+        masked_tiger_probability -
+        original_tiger_probability
     )
 
-    ax.add_patch(rectangle)
+    print(f"\nImage index: {index}")
+    print(f"Actual class: {class_names[labels[index].item()]}")
+    print(f"\n{test_name}")
+    print("-" * 45)
 
-    ax.set_title(f"Index: {index} - Finger Region")
+    print(
+        f"Original prediction: "
+        f"{class_names[original_prediction]}"
+    )
 
-    ax.set_xlim(0, 127)
-    ax.set_ylim(127, 0)
+    print(
+        f"Prediction after occlusion: "
+        f"{class_names[masked_prediction]}"
+    )
 
-    plt.show()
+    print(
+        f"Original Tiger probability: "
+        f"{original_tiger_probability:.4f}"
+    )
+
+    print(
+        f"After occlusion: "
+        f"{masked_tiger_probability:.4f}"
+    )
+
+    print(f"Tiger probability change: {change:+.4f}")
+
+    return change
 
 
-for index in finger_regions:
-    show_finger_regions(index)
+# ==========================================
+# FINGER OCCLUSION
+# ==========================================
 
+print("\nTIGER → SNAKE: FINGER OCCLUSION ANALYSIS")
+print("=" * 60)
+
+finger_changes = []
+
+for index in sample_indices:
+
+    change = analyze_occlusion(
+        index,
+        finger_regions[index],
+        "FINGER OCCLUSION"
+    )
+
+    finger_changes.append(change)
+
+
+# ==========================================
+# FINAL RESULTS
+# ==========================================
+
+average_finger = sum(finger_changes) / len(finger_changes)
+
+print("\n\nFINAL FINGER OCCLUSION RESULTS")
+print("=" * 60)
+
+print(f"Average Tiger probability change: {average_finger:+.4f}")
+
+print("\nAnalysis completed.")
