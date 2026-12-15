@@ -63,7 +63,7 @@ def analyze_occlusion(index, region, test_name):
 
     original_tiger_probability = original_probabilities[5].item()
 
-    # Mask selected region
+    # Mask selected region.
     masked_image = input_image.clone()
 
     x1, x2, y1, y2 = region
