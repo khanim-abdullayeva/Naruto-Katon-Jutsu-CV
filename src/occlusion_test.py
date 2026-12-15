@@ -47,12 +47,22 @@ sample_indices = [
 
 # Coordinates: (x1, x2, y1, y2)
 
+# Finger regions
 finger_regions = {
     1456: (66, 81, 48, 79),
     1529: (61, 79, 54, 94),
     1622: (54, 70, 38, 73),
     1685: (75, 92, 29, 57),
     1751: (55, 70, 26, 64)
+}
+
+# Background regions
+background_regions = {
+    1456: (0, 12, 48, 79),
+    1529: (0, 12, 54, 94),
+    1622: (0, 12, 38, 73),
+    1685: (0, 12, 29, 57),
+    1751: (0, 12, 26, 64)
 }
 
 # ==========================================
@@ -77,10 +87,10 @@ for index in sample_indices:
         )
 
 # ==========================================
-# 5. FINGER OCCLUSION ANALYSIS
+# 5. OCCLUSION ANALYSIS FUNCTION
 # ==========================================
 
-def analyze_occlusion(index, region):
+def analyze_occlusion(index, region, test_name):
 
     input_image = images[index].unsqueeze(0)
 
@@ -102,7 +112,7 @@ def analyze_occlusion(index, region):
         original_probabilities[TIGER_IDX].item()
     )
 
-    # Mask finger region
+    # Mask selected region
     masked_image = input_image.clone()
 
     x1, x2, y1, y2 = region
@@ -116,7 +126,7 @@ def analyze_occlusion(index, region):
 
         masked_probabilities = torch.softmax(
             masked_outputs,
-            dim = 1
+            dim=1
         )[0]
 
     masked_prediction = (
@@ -141,7 +151,7 @@ def analyze_occlusion(index, region):
         f"{class_names[labels[index].item()]}"
     )
 
-    print("\nFINGER OCCLUSION")
+    print(f"\n{test_name}")
     print("-" * 50)
 
     print(
@@ -170,10 +180,10 @@ def analyze_occlusion(index, region):
 
 
 # ==========================================
-# 6. RUN FINGER OCCLUSION TEST
+# 6. FINGER OCCLUSION ANALYSIS
 # ==========================================
 
-print("\nFINGER OCCLUSION ANALYSIS")
+print("\n\nFINGER OCCLUSION ANALYSIS")
 print("=" * 60)
 
 finger_changes = []
@@ -182,26 +192,78 @@ for index in sample_indices:
 
     change = analyze_occlusion(
         index,
-        finger_regions[index]
+        finger_regions[index],
+        "FINGER OCCLUSION"
     )
 
     finger_changes.append(change)
 
 
 # ==========================================
-# 7. AVERAGE RESULT
+# 7. BACKGROUND OCCLUSION ANALYSIS
+# ==========================================
+
+print("\n\nBACKGROUND OCCLUSION ANALYSIS")
+print("=" * 60)
+
+background_changes = []
+
+for index in sample_indices:
+
+    change = analyze_occlusion(
+        index,
+        background_regions[index],
+        "BACKGROUND OCCLUSION"
+    )
+
+    background_changes.append(change)
+
+
+# ==========================================
+# 8. FINAL COMPARISON
+# ==========================================
+
+print("\n\nFINGER vs BACKGROUND")
+print("=" * 65)
+
+print(
+    f"{'Index':<12}"
+    f"{'Finger':<18}"
+    f"{'Background':<18}"
+)
+
+for i, index in enumerate(sample_indices):
+
+    print(
+        f"{index:<12}"
+        f"{finger_changes[i]:<18.4f}"
+        f"{background_changes[i]:<18.4f}"
+    )
+
+
+# ==========================================
+# 9. AVERAGE RESULTS
 # ==========================================
 
 average_finger_change = (
     sum(finger_changes) / len(finger_changes)
 )
 
-print("\n\nFINAL RESULT")
+average_background_change = (
+    sum(background_changes) / len(background_changes)
+)
+
+print("\nAVERAGE TIGER PROBABILITY CHANGES")
 print("=" * 60)
 
 print(
-    f"Average Tiger probability change: "
+    f"Finger occlusion:     "
     f"{average_finger_change:+.4f}"
+)
+
+print(
+    f"Background occlusion: "
+    f"{average_background_change:+.4f}"
 )
 
 print("\nAnalysis completed.")
