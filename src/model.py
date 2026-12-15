@@ -23,5 +23,4 @@ class KatonCNN(torch.nn.Module):
 model = KatonCNN()
 x = torch.randn(1, 3, 128, 128)
 output = model(x)
-print(output.shape) 
     
