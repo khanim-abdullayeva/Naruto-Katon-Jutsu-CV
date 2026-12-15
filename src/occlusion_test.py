@@ -2,85 +2,107 @@
 import torch
 from model import KatonCNN
 
+# Class labels
 class_names = [
     "snake", "ram", "monkey",
     "boar", "horse", "tiger", "other"
 ]
 
-# Load validation dataset
+TIGER_IDX = 5
+
+# ==========================================
+# 1. LOAD VALIDATION DATASET
+# ==========================================
+
 validation_data = torch.load(
     "data/validation_dataset.pt",
-    weights_only=True
+    weights_only = True
 )
 
 images = validation_data["images"]
 labels = validation_data["labels"]
 
-# Load trained model
+# ==========================================
+# 2. LOAD TRAINED MODEL
+# ==========================================
+
 model = KatonCNN()
+
 model.load_state_dict(
-    torch.load("katon_augmented_model.pth", weights_only=True)
+    torch.load(
+        "katon_augmented_model.pth",
+        weights_only = True
+    )
 )
+
 model.eval()
 
+# ==========================================
+# 3. SELECT TIGER -> SNAKE SAMPLES
+# ==========================================
 
-# Selected correctly classified Tiger images
-sample_indices = [1461, 1518, 1533, 1539, 1541]
-
+sample_indices = [
+    1456, 1529, 1622, 1685, 1751
+]
 
 # Coordinates: (x1, x2, y1, y2)
 
-# Finger regions
 finger_regions = {
-    1461: (52, 69, 24, 67),
-    1518: (45, 65, 39, 76),
-    1533: (43, 70, 38, 78),
-    1539: (68, 90, 40, 83),
-    1541: (88, 109, 50, 90)
+    1456: (66, 81, 48, 79),
+    1529: (61, 79, 54, 94),
+    1622: (54, 70, 38, 73),
+    1685: (75, 92, 29, 57),
+    1751: (55, 70, 26, 64)
 }
 
+# ==========================================
+# 4. VALIDATE SELECTED SAMPLES
+# ==========================================
 
-# Background regions
-background_regions = {}
+print("DATASET CHECK")
+print("=" * 60)
 
-for index, (x1, x2, y1, y2) in finger_regions.items():
-    width = x2 - x1
+for index in sample_indices:
 
-    background_regions[index] = (
-        0,
-        width,
-        y1,
-        y2
+    actual_class = labels[index].item()
+
+    print(
+        f"Index: {index} | "
+        f"Actual class: {class_names[actual_class]}"
     )
 
+    if actual_class != TIGER_IDX:
+        raise ValueError(
+            f"Image {index} is not a Tiger sample!"
+        )
 
-# Palm regions
-palm_regions = {
-    1461: (53, 70, 66, 87),
-    1518: (45, 67, 74, 94),
-    1533: (43, 75, 75, 94),
-    1539: (68, 92, 80, 101),
-    1541: (88, 111, 87, 106)
-}
+# ==========================================
+# 5. FINGER OCCLUSION ANALYSIS
+# ==========================================
 
-
-def analyze_occlusion(index, region, test_name):
+def analyze_occlusion(index, region):
 
     input_image = images[index].unsqueeze(0)
 
     # Original prediction
     with torch.no_grad():
+
         original_outputs = model(input_image)
 
         original_probabilities = torch.softmax(
             original_outputs,
-            dim=1
+            dim = 1
         )[0]
 
-    original_prediction = original_outputs.argmax(dim=1).item()
-    original_tiger_probability = original_probabilities[5].item()
+    original_prediction = (
+        original_outputs.argmax(dim = 1).item()
+    )
 
-    # Mask selected region
+    original_tiger_probability = (
+        original_probabilities[TIGER_IDX].item()
+    )
+
+    # Mask finger region
     masked_image = input_image.clone()
 
     x1, x2, y1, y2 = region
@@ -89,25 +111,38 @@ def analyze_occlusion(index, region, test_name):
 
     # Prediction after occlusion
     with torch.no_grad():
+
         masked_outputs = model(masked_image)
 
         masked_probabilities = torch.softmax(
             masked_outputs,
-            dim=1
+            dim = 1
         )[0]
 
-    masked_prediction = masked_outputs.argmax(dim=1).item()
-    masked_tiger_probability = masked_probabilities[5].item()
+    masked_prediction = (
+        masked_outputs.argmax(dim = 1).item()
+    )
 
+    masked_tiger_probability = (
+        masked_probabilities[TIGER_IDX].item()
+    )
+
+    # Calculate probability change
     change = (
         masked_tiger_probability -
         original_tiger_probability
     )
 
+    # Print results
     print(f"\nImage index: {index}")
-    print(f"Actual class: {class_names[labels[index].item()]}")
-    print(f"\n{test_name}")
-    print("-" * 45)
+
+    print(
+        f"Actual class: "
+        f"{class_names[labels[index].item()]}"
+    )
+
+    print("\nFINGER OCCLUSION")
+    print("-" * 50)
 
     print(
         f"Original prediction: "
@@ -135,10 +170,10 @@ def analyze_occlusion(index, region, test_name):
 
 
 # ==========================================
-# 1. FINGER OCCLUSION
+# 6. RUN FINGER OCCLUSION TEST
 # ==========================================
 
-print("\nFINGER-LEVEL OCCLUSION ANALYSIS")
+print("\nFINGER OCCLUSION ANALYSIS")
 print("=" * 60)
 
 finger_changes = []
@@ -147,84 +182,26 @@ for index in sample_indices:
 
     change = analyze_occlusion(
         index,
-        finger_regions[index],
-        "FINGER OCCLUSION"
+        finger_regions[index]
     )
 
     finger_changes.append(change)
 
 
 # ==========================================
-# 2. BACKGROUND OCCLUSION
+# 7. AVERAGE RESULT
 # ==========================================
 
-print("\n\nBACKGROUND OCCLUSION ANALYSIS")
-print("=" * 60)
-
-background_changes = []
-
-for index in sample_indices:
-
-    change = analyze_occlusion(
-        index,
-        background_regions[index],
-        "BACKGROUND OCCLUSION"
-    )
-
-    background_changes.append(change)
-
-
-# ==========================================
-# 3. PALM OCCLUSION
-# ==========================================
-
-print("\n\nPALM OCCLUSION ANALYSIS")
-print("=" * 60)
-
-palm_changes = []
-
-for index in sample_indices:
-
-    change = analyze_occlusion(
-        index,
-        palm_regions[index],
-        "PALM OCCLUSION"
-    )
-
-    palm_changes.append(change)
-
-
-# ==========================================
-# 4. FINAL COMPARISON
-# ==========================================
-
-print("\n\nFINGER vs BACKGROUND vs PALM")
-print("=" * 75)
-
-print(
-    f"{'Index':<12}"
-    f"{'Finger':<18}"
-    f"{'Background':<18}"
-    f"{'Palm':<18}"
+average_finger_change = (
+    sum(finger_changes) / len(finger_changes)
 )
 
-for i, index in enumerate(sample_indices):
+print("\n\nFINAL RESULT")
+print("=" * 60)
 
-    print(
-        f"{index:<12}"
-        f"{finger_changes[i]:<18.4f}"
-        f"{background_changes[i]:<18.4f}"
-        f"{palm_changes[i]:<18.4f}"
-    )
-
-
-average_finger = sum(finger_changes) / len(finger_changes)
-average_background = sum(background_changes) / len(background_changes)
-average_palm = sum(palm_changes) / len(palm_changes)
-
-print("\nAverage Tiger probability changes:")
-print(f"Finger occlusion:     {average_finger:+.4f}")
-print(f"Background occlusion: {average_background:+.4f}")
-print(f"Palm occlusion:       {average_palm:+.4f}")
+print(
+    f"Average Tiger probability change: "
+    f"{average_finger_change:+.4f}"
+)
 
 print("\nAnalysis completed.")
