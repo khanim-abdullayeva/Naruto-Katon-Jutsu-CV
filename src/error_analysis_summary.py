@@ -76,3 +76,20 @@ print(class_probability_findings)
 
 print("\nGrad-CAM Analysis:")
 print(gradcam_findings)
+
+# Final Conclusion
+
+final_conclusion = [
+    "The model correctly classifies some Tiger samples but confuses others with Snake.",
+    "Finger occlusion has a stronger effect on correctly classified Tiger samples.",
+    "Misclassified samples show weaker and less consistent sensitivity to finger occlusion.",
+    "Grad-CAM highlights broader regions, including the face, shoulders, arms and hands.",
+    "The current model may not be learning sufficiently discriminative hand-sign features.",
+    "Further experiments are needed to improve generalization and classification accuracy."
+]
+
+print("\nFINAL CONCLUSION")
+print("=" * 50)
+
+for point in final_conclusion:
+    print("-", point)
