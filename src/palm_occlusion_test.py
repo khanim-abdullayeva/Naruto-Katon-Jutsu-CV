@@ -11,7 +11,7 @@ class_names = [
 # Load validation dataset
 validation_data = torch.load(
     "data/validation_dataset.pt",
-    weights_only=True
+    weights_only = True
 )
 
 images = validation_data["images"]
@@ -23,8 +23,8 @@ model = KatonCNN()
 model.load_state_dict(
     torch.load(
         "katon_augmented_model.pth",
-        map_location="cpu",
-        weights_only=True
+        map_location = "cpu",
+        weights_only = True
     )
 )
 
@@ -63,10 +63,10 @@ for index in sample_indices:
     with torch.no_grad():
         original_outputs = model(input_image)
         original_probabilities = torch.softmax(
-            original_outputs, dim=1
+            original_outputs, dim = 1
         )[0]
 
-    original_prediction = original_outputs.argmax(dim=1).item()
+    original_prediction = original_outputs.argmax(dim = 1).item()
     original_tiger_probability = original_probabilities[5].item()
 
     # Apply palm occlusion
@@ -79,10 +79,10 @@ for index in sample_indices:
     with torch.no_grad():
         masked_outputs = model(masked_image)
         masked_probabilities = torch.softmax(
-            masked_outputs, dim=1
+            masked_outputs, dim = 1
         )[0]
 
-    masked_prediction = masked_outputs.argmax(dim=1).item()
+    masked_prediction = masked_outputs.argmax(dim = 1).item()
     masked_tiger_probability = masked_probabilities[5].item()
 
     # Calculate probability change
