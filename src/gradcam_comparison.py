@@ -25,8 +25,8 @@ model = KatonCNN()
 model.load_state_dict(
     torch.load(
         "katon_augmented_model.pth",
-        map_location="cpu",
-        weights_only=True
+        map_location = "cpu",
+        weights_only = True
     )
 )
 
@@ -56,7 +56,7 @@ def generate_gradcam(input_image, target_class):
         backward_hook
     )
 
-    model.zero_grad(set_to_none=True)
+    model.zero_grad(set_to_none = True)
 
     outputs = model(input_image)
 
@@ -65,13 +65,13 @@ def generate_gradcam(input_image, target_class):
 
     # Calculate Grad-CAM
     weights = gradients["value"].mean(
-        dim=(2, 3),
-        keepdim=True
+        dim = (2, 3),
+        keepdim = True
     )
 
     cam = (
         weights * activations["value"]
-    ).sum(dim=1).squeeze()
+    ).sum(dim = 1).squeeze()
 
     cam = torch.relu(cam)
 
@@ -130,7 +130,7 @@ for index in sample_indices:
     # Check model prediction
     with torch.no_grad():
         outputs = model(input_image)
-        prediction = outputs.argmax(dim=1).item()
+        prediction = outputs.argmax(dim = 1).item()
 
     if prediction != 0:
         print(f"Skipping image {index}: not predicted as Snake.")
@@ -150,7 +150,7 @@ for index in sample_indices:
     )
 
     # Display comparison
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    fig, axes = plt.subplots(1, 3, figsize = (15, 5))
 
     axes[0].imshow(original)
     axes[0].set_title("Original: Tiger")
@@ -166,7 +166,7 @@ for index in sample_indices:
 
     fig.suptitle(
         f"Image {index} | Predicted: Snake",
-        fontsize=14
+        fontsize = 14
     )
 
     plt.tight_layout()
