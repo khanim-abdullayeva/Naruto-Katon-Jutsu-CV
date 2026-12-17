@@ -2,11 +2,7 @@ import torch
 import torch.nn as nn
 
 from torch.utils.data import TensorDataset, DataLoader
-from sklearn.metrics import (
-    accuracy_score,
-    f1_score,
-    classification_report
-)
+from sklearn.metrics import accuracy_score, f1_score, classification_report, confusion_matrix
 
 from model import KatonCNNv2
 
@@ -126,6 +122,9 @@ def evaluate_model(model, model_name):
         target_names = class_names,
         zero_division = 0
     ))
+    
+    print("\nConfusion Matrix:")
+    print(confusion_matrix(all_labels, all_predictions))
 
     return accuracy, avg_loss, macro_f1
 
