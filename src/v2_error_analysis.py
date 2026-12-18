@@ -43,7 +43,12 @@ print("First 10 indices:", tiger_to_ram_indices[:10])
 
 plt.figure(figsize = (15, 6))
 
-for i, idx in enumerate(tiger_to_ram_indices[:10]):
+sample_positions = np.linspace(
+    0, len(tiger_to_ram_indices) - 1, 10, dtype=int
+)
+
+for i, pos in enumerate(sample_positions):
+    idx = tiger_to_ram_indices[pos]
     image = images[idx].permute(1, 2, 0).numpy()
 
     plt.subplot(2, 5, i + 1)
