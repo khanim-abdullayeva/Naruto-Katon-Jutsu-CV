@@ -30,6 +30,19 @@ model.eval()
 # Find Tiger → Ram errors
 tiger_to_ram_indices = []
 
+correct_tiger_indices = []
+
+with torch.no_grad():
+    for i in range(len(images)):
+        output = model(images[i].unsqueeze(0))
+        prediction = torch.argmax(output, dim = 1).item()
+
+        if labels[i].item() == 5 and prediction == 5:
+            correct_tiger_indices.append(i)
+
+print("Correct Tiger predictions:", len(correct_tiger_indices))
+print("First 10 indices:", correct_tiger_indices[:10])
+
 with torch.no_grad():
     for i in range(len(images)):
         output = model(images[i].unsqueeze(0))
@@ -44,7 +57,7 @@ print("First 10 indices:", tiger_to_ram_indices[:10])
 plt.figure(figsize = (15, 6))
 
 sample_positions = np.linspace(
-    0, len(tiger_to_ram_indices) - 1, 10, dtype=int
+    0, len(tiger_to_ram_indices) - 1, 10, dtype = int
 )
 
 for i, pos in enumerate(sample_positions):
