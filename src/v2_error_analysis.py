@@ -71,3 +71,22 @@ for i, pos in enumerate(sample_positions):
 
 plt.tight_layout()
 plt.show()
+
+sample_positions = np.linspace(
+    0, len(correct_tiger_indices) - 1, 10, dtype = int
+)
+
+plt.figure(figsize = (15, 6))
+
+for i, pos in enumerate(sample_positions):
+    idx = correct_tiger_indices[pos]
+
+    image = images[idx].permute(1, 2, 0).numpy()
+
+    plt.subplot(2, 5, i + 1)
+    plt.imshow(image)
+    plt.title(f"Index: {idx}\nCorrect: Tiger")
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
