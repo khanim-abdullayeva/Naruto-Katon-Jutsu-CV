@@ -65,15 +65,15 @@ def generate_gradcam(image, class_idx):
     weights = gradient.mean(dim=(2, 3), keepdim=True)
 
     # Generate CAM
-    cam = (weights * activation).sum(dim=1, keepdim=True)
+    cam = (weights * activation).sum(dim = 1, keepdim = True)
     cam = F.relu(cam)
 
     # Resize CAM to original image size
     cam = F.interpolate(
         cam,
         size=(128, 128),
-        mode="bilinear",
-        align_corners=False
+        mode = "bilinear",
+        align_corners = False
     )
 
     # Normalize
