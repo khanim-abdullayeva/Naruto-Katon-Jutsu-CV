@@ -27,3 +27,21 @@ model.eval()
 target_layer = model.features[8]
 
 print("Target layer:", target_layer)
+
+# Store activations and gradients
+activations = {}
+gradients = {}
+
+def forward_hook(module, input, output):
+    activations["value"] = output
+
+def backward_hook(module, grad_input, grad_output):
+    gradients["value"] = grad_output[0]
+
+
+# Register hooks
+forward_handle = target_layer.register_forward_hook(forward_hook)
+
+backward_handle = target_layer.register_full_backward_hook(
+    backward_hook
+)
