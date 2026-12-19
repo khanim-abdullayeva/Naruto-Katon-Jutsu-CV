@@ -45,3 +45,41 @@ forward_handle = target_layer.register_forward_hook(forward_hook)
 backward_handle = target_layer.register_full_backward_hook(
     backward_hook
 )
+
+def generate_gradcam(image, class_idx):
+
+    model.zero_grad()
+
+    image = image.unsqueeze(0)
+
+    output = model(image)
+
+    score = output[0, class_idx]
+    score.backward()
+
+    # Get activations and gradients
+    activation = activations["value"]
+    gradient = gradients["value"]
+
+    # Calculate channel weights
+    weights = gradient.mean(dim=(2, 3), keepdim=True)
+
+    # Generate CAM
+    cam = (weights * activation).sum(dim=1, keepdim=True)
+    cam = F.relu(cam)
+
+    # Resize CAM to original image size
+    cam = F.interpolate(
+        cam,
+        size=(128, 128),
+        mode="bilinear",
+        align_corners=False
+    )
+
+    # Normalize
+    cam = cam.squeeze().detach().numpy()
+
+    cam = cam - cam.min()
+    cam = cam / (cam.max() + 1e-8)
+
+    return cam
