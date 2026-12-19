@@ -18,7 +18,7 @@ labels = validation_data["labels"]
 model = KatonCNNv2()
 
 model.load_state_dict(
-    torch.load("katon_cnn_v2.pth", weights_only=True)
+    torch.load("katon_cnn_v2.pth", weights_only = True)
 )
 
 model.eval()
