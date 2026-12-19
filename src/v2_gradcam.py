@@ -62,7 +62,7 @@ def generate_gradcam(image, class_idx):
     gradient = gradients["value"]
 
     # Calculate channel weights
-    weights = gradient.mean(dim=(2, 3), keepdim=True)
+    weights = gradient.mean(dim = (2, 3), keepdim = True)
 
     # Generate CAM
     cam = (weights * activation).sum(dim = 1, keepdim = True)
