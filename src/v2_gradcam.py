@@ -110,7 +110,7 @@ axes[1].imshow(tiger_cam, cmap="jet", alpha=0.5)
 axes[1].set_title("Tiger Grad-CAM")
 
 axes[2].imshow(original_image)
-axes[2].imshow(ram_cam, cmap="jet", alpha=0.5)
+axes[2].imshow(ram_cam, cmap = "jet", alpha = 0.5)
 axes[2].set_title("Ram Grad-CAM")
 
 for ax in axes:
