@@ -83,3 +83,42 @@ def generate_gradcam(image, class_idx):
     cam = cam / (cam.max() + 1e-8)
 
     return cam
+
+# Test image: misclassified Tiger → Ram
+test_index = 1456
+
+image = images[test_index]
+
+# Generate class-specific Grad-CAM
+tiger_cam = generate_gradcam(image, class_idx = 5)
+ram_cam = generate_gradcam(image, class_idx = 1)
+
+print("Tiger CAM shape:", tiger_cam.shape)
+print("Ram CAM shape:", ram_cam.shape)
+
+# Original image
+original_image = image.permute(1, 2, 0).numpy()
+
+# Plot results
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+
+axes[0].imshow(original_image)
+axes[0].set_title("Original Image (Tiger → Ram)")
+
+axes[1].imshow(original_image)
+axes[1].imshow(tiger_cam, cmap="jet", alpha=0.5)
+axes[1].set_title("Tiger Grad-CAM")
+
+axes[2].imshow(original_image)
+axes[2].imshow(ram_cam, cmap="jet", alpha=0.5)
+axes[2].set_title("Ram Grad-CAM")
+
+for ax in axes:
+    ax.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+# Remove hooks
+forward_handle.remove()
+backward_handle.remove()
