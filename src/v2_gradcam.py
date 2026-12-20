@@ -100,7 +100,7 @@ print("Ram CAM shape:", ram_cam.shape)
 original_image = image.permute(1, 2, 0).numpy()
 
 # Plot results
-fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+fig, axes = plt.subplots(1, 3, figsize = (15, 5))
 
 axes[0].imshow(original_image)
 axes[0].set_title("Original Image (Tiger → Ram)")
