@@ -85,7 +85,7 @@ def generate_gradcam(image, class_idx):
     return cam
 
 # Test image: misclassified Tiger → Ram
-test_index = 1485
+test_index = 1546
 
 image = images[test_index]
 
