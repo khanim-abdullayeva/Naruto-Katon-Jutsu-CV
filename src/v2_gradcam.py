@@ -90,8 +90,8 @@ test_index = 1546
 image = images[test_index]
 
 # Generate class-specific Grad-CAM
-tiger_cam = generate_gradcam(image, class_idx = 5)
-ram_cam = generate_gradcam(image, class_idx = 1)
+tiger_cam = generate_gradcam(image, class_idx =5)
+ram_cam = generate_gradcam(image, class_idx =1)
 
 print("Tiger CAM shape:", tiger_cam.shape)
 print("Ram CAM shape:", ram_cam.shape)
