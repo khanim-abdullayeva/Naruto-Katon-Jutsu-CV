@@ -237,8 +237,8 @@ for row, idx in enumerate(selected_samples):
 
     axes[row, 2].imshow(
         ram_cam,
-        cmap="jet",
-        alpha=0.5
+        cmap = "jet",
+        alpha = 0.5
     )
 
     axes[row, 2].axis("off")
@@ -246,7 +246,7 @@ for row, idx in enumerate(selected_samples):
     axes[row, 2].text(
         0.5, -0.08,
         "Ram Grad-CAM",
-        transform=axes[row, 2].transAxes,
+        transform = axes[row, 2].transAxes,
         ha= "center",
         va= "top",
         fontsize = 10
