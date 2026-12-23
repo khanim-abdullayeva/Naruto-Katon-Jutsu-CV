@@ -28,6 +28,43 @@ model.load_state_dict(
 
 model.eval()
 
+# Find correctly and incorrectly classified Tiger images
+correct_tiger_indices = []
+misclassified_tiger_indices = []
+
+with torch.no_grad():
+    for i in range(len(images)):
+        output = model(images[i].unsqueeze(0))
+        prediction = output.argmax(dim = 1).item()
+
+        if labels[i].item() == 5:
+            if prediction == 5:
+                correct_tiger_indices.append(i)
+            elif prediction == 1:
+                misclassified_tiger_indices.append(i)
+
+print("Correct Tiger:", len(correct_tiger_indices))
+print("Tiger → Ram:", len(misclassified_tiger_indices))
+
+correct_samples = np.linspace(
+    0, len(correct_tiger_indices) - 1, 3, dtype = int
+)
+
+error_samples = np.linspace(
+    0, len(misclassified_tiger_indices) - 1, 3, dtype = int
+)
+
+correct_samples = [
+    correct_tiger_indices[i] for i in correct_samples
+]
+
+error_samples = [
+    misclassified_tiger_indices[i] for i in error_samples
+]
+
+print("Correct samples:", correct_samples)
+print("Error samples:", error_samples)
+
 # Target layer: last convolutional layer
 target_layer = model.features[8]
 
@@ -95,7 +132,7 @@ test_index = 1477
 image = images[test_index]
 
 with torch.no_grad():
-    prediction = model(image.unsqueeze(0)).argmax(dim=1).item()
+    prediction = model(image.unsqueeze(0)).argmax(dim = 1).item()
 
 actual_class = labels[test_index].item()
 
