@@ -14,6 +14,11 @@ validation_data = torch.load(
 images = validation_data["images"]
 labels = validation_data["labels"]
 
+class_names = [
+    "snake", "ram", "monkey",
+    "boar", "horse", "tiger", "other"
+]
+
 # Load V2 model
 model = KatonCNNv2()
 
@@ -85,9 +90,17 @@ def generate_gradcam(image, class_idx):
     return cam
 
 # Test image: misclassified Tiger → Ram
-test_index = 1546
+test_index = 1477
 
 image = images[test_index]
+
+with torch.no_grad():
+    prediction = model(image.unsqueeze(0)).argmax(dim=1).item()
+
+actual_class = labels[test_index].item()
+
+print("Actual:", class_names[actual_class])
+print("Predicted:", class_names[prediction])
 
 # Generate class-specific Grad-CAM
 tiger_cam = generate_gradcam(image, class_idx = 5)
@@ -103,7 +116,10 @@ original_image = image.permute(1, 2, 0).numpy()
 fig, axes = plt.subplots(1, 3, figsize = (15, 5))
 
 axes[0].imshow(original_image)
-axes[0].set_title("Original Image (Tiger → Ram)")
+axes[0].set_title(
+    f"Actual: {class_names[actual_class]}\n"
+    f"Predicted: {class_names[prediction]}"
+)
 
 axes[1].imshow(original_image)
 axes[1].imshow(tiger_cam, cmap = "jet", alpha = 0.5)
