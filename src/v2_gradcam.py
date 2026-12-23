@@ -247,8 +247,8 @@ for row, idx in enumerate(selected_samples):
         0.5, -0.08,
         "Ram Grad-CAM",
         transform = axes[row, 2].transAxes,
-        ha= "center",
-        va= "top",
+        ha = "center",
+        va = "top",
         fontsize = 10
     )
 
