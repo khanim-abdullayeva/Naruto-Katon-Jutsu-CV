@@ -10,7 +10,7 @@ from model import KatonCNNv2
 # Load validation dataset
 validation_data = torch.load(
     "data/validation_dataset.pt",
-    weights_only=True
+    weights_only = True
 )
 
 images = validation_data["images"]
@@ -26,7 +26,7 @@ class_names = [
 model = KatonCNNv2()
 
 model.load_state_dict(
-    torch.load("katon_cnn_v2.pth", weights_only=True)
+    torch.load("katon_cnn_v2.pth", weights_only = True)
 )
 
 model.eval()
@@ -40,7 +40,7 @@ with torch.no_grad():
     for i in range(len(images)):
 
         output = model(images[i].unsqueeze(0))
-        prediction = output.argmax(dim=1).item()
+        prediction = output.argmax(dim = 1).item()
 
         if labels[i].item() == 5:
 
@@ -63,14 +63,14 @@ correct_samples = np.linspace(
     0,
     len(correct_tiger_indices) - 1,
     3,
-    dtype=int
+    dtype = int
 )
 
 error_samples = np.linspace(
     0,
     len(misclassified_tiger_indices) - 1,
     3,
-    dtype=int
+    dtype = int
 )
 
 correct_samples = [
@@ -122,19 +122,19 @@ def generate_gradcam(image, class_idx):
     gradient = gradients["value"]
 
     weights = gradient.mean(
-        dim=(2, 3),
-        keepdim=True
+        dim = (2, 3),
+        keepdim = True
     )
 
-    cam = (weights * activation).sum(dim=1, keepdim=True)
+    cam = (weights * activation).sum(dim = 1, keepdim = True)
 
     cam = F.relu(cam)
 
     cam = F.interpolate(
         cam,
-        size=(128, 128),
-        mode="bilinear",
-        align_corners=False
+        size = (128, 128),
+        mode = "bilinear",
+        align_corners = False
     )
 
     cam = cam.squeeze().detach().numpy()
@@ -153,20 +153,20 @@ selected_samples = correct_samples + error_samples
 fig, axes = plt.subplots(
     6,
     3,
-    figsize=(15, 32)
+    figsize = (15, 32)
 )
 
 fig.suptitle(
     "KatonCNNv2 - Tiger Grad-CAM Analysis",
-    fontsize=16,
-    y=0.985
+    fontsize = 16,
+    y = 0.985
 )
 
 fig.subplots_adjust(
-    hspace=1.15,
-    wspace=0.1,
-    top=0.94,
-    bottom=0.03
+    hspace = 1.15,
+    wspace = 0.1,
+    top = 0.94,
+    bottom = 0.03
 )
 
 
@@ -177,19 +177,19 @@ for row, idx in enumerate(selected_samples):
     with torch.no_grad():
         prediction = model(
             image.unsqueeze(0)
-        ).argmax(dim=1).item()
+        ).argmax(dim = 1).item()
 
     actual_class = labels[idx].item()
 
     # Generate Grad-CAM for Tiger and Ram
     tiger_cam = generate_gradcam(
         image,
-        class_idx=5
+        class_idx = 5
     )
 
     ram_cam = generate_gradcam(
         image,
-        class_idx=1
+        class_idx = 1
     )
 
     original_image = image.permute(1, 2, 0).numpy()
@@ -204,10 +204,10 @@ for row, idx in enumerate(selected_samples):
         f"Index: {idx}\n"
         f"Actual: {class_names[actual_class]}\n"
         f"Predicted: {class_names[prediction]}",
-        transform=axes[row, 0].transAxes,
-        ha="center",
-        va="top",
-        fontsize=10
+        transform = axes[row, 0].transAxes,
+        ha = "center",
+        va = "top",
+        fontsize = 10
     )
 
 
@@ -216,8 +216,8 @@ for row, idx in enumerate(selected_samples):
 
     axes[row, 1].imshow(
         tiger_cam,
-        cmap="jet",
-        alpha=0.5
+        cmap = "jet",
+        alpha = 0.5
     )
 
     axes[row, 1].axis("off")
@@ -225,10 +225,10 @@ for row, idx in enumerate(selected_samples):
     axes[row, 1].text(
         0.5, -0.08,
         "Tiger Grad-CAM",
-        transform=axes[row, 1].transAxes,
-        ha="center",
-        va="top",
-        fontsize=10
+        transform = axes[row, 1].transAxes,
+        ha = "center",
+        va = "top",
+        fontsize = 10
     )
 
 
