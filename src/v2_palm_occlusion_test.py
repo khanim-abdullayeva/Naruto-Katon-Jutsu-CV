@@ -74,7 +74,7 @@ for index in sample_indices:
             original_outputs, dim = 1
         )[0]
 
-    original_prediction = original_outputs.argmax(dim=1).item()
+    original_prediction = original_outputs.argmax(dim = 1).item()
 
     original_tiger_probability = original_probabilities[5].item()
 
