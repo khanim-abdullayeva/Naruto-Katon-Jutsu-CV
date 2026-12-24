@@ -71,7 +71,7 @@ for index in sample_indices:
         original_outputs = model(input_image)
 
         original_probabilities = torch.softmax(
-            original_outputs, dim=1
+            original_outputs, dim = 1
         )[0]
 
     original_prediction = original_outputs.argmax(dim=1).item()
