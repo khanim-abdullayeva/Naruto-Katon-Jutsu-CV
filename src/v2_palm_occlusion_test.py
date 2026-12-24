@@ -95,7 +95,7 @@ for index in sample_indices:
             masked_outputs, dim = 1
         )[0]
 
-    masked_prediction = masked_outputs.argmax(dim=1).item()
+    masked_prediction = masked_outputs.argmax(dim = 1).item()
 
     masked_tiger_probability = masked_probabilities[5].item()
 
