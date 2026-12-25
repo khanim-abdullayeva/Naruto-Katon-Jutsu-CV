@@ -169,7 +169,7 @@ for index in sample_indices:
         masked_outputs = model(masked_image.unsqueeze(0))
 
         masked_probabilities = torch.softmax(
-            masked_outputs, dim=1
+            masked_outputs, dim = 1
         )[0]
 
     masked_prediction = masked_outputs.argmax(dim=1).item()
