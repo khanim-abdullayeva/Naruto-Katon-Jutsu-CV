@@ -28,7 +28,7 @@ model = KatonCNNv2()
 model.load_state_dict(
     torch.load(
         "katon_cnn_v2.pth",
-        map_location="cpu",
+        map_location = "cpu",
         weights_only=True
     )
 )
