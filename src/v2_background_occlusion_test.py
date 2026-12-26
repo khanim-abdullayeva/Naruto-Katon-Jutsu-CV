@@ -11,7 +11,7 @@ class_names = [
 # Load validation dataset
 validation_data = torch.load(
     "data/validation_dataset.pt",
-    weights_only=True
+    weights_only = True
 )
 
 images = validation_data["images"]
@@ -23,8 +23,8 @@ model = KatonCNNv2()
 model.load_state_dict(
     torch.load(
         "katon_cnn_v2.pth",
-        map_location="cpu",
-        weights_only=True
+        map_location = "cpu",
+        weights_only = True
     )
 )
 
