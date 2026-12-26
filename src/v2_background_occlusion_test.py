@@ -62,7 +62,7 @@ for index in sample_indices:
         original_probs = torch.softmax(original_output, dim=1)
 
     original_tiger_prob = original_probs[0, 5].item()
-    original_prediction = original_output.argmax(dim=1).item()
+    original_prediction = original_output.argmax(dim = 1).item()
 
     # Apply background occlusion
     masked_image = image.clone()
@@ -74,10 +74,10 @@ for index in sample_indices:
     # After occlusion
     with torch.no_grad():
         masked_output = model(masked_image.unsqueeze(0))
-        masked_probs = torch.softmax(masked_output, dim=1)
+        masked_probs = torch.softmax(masked_output, dim = 1)
 
     masked_tiger_prob = masked_probs[0, 5].item()
-    masked_prediction = masked_output.argmax(dim=1).item()
+    masked_prediction = masked_output.argmax(dim = 1).item()
 
     change = masked_tiger_prob - original_tiger_prob
     probability_changes.append(change)
