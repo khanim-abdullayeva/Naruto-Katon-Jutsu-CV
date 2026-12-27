@@ -11,7 +11,7 @@ from model import KatonCNNv2
 
 validation_data = torch.load(
     "data/validation_dataset.pt",
-    weights_only=True
+    weights_only = True
 )
 
 images = validation_data["images"]
