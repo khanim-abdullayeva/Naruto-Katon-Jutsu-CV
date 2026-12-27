@@ -23,7 +23,7 @@ model.load_state_dict(
     torch.load(
         "katon_cnn_v2.pth",
         map_location = "cpu",
-        weights_only=True
+        weights_only = True
     )
 )
 
@@ -135,7 +135,7 @@ def apply_occlusion(image, region, index):
 def get_tiger_probability(image):
     with torch.no_grad():
         output = model(image.unsqueeze(0))
-        probabilities = torch.softmax(output, dim=1)
+        probabilities = torch.softmax(output, dim = 1)
 
     return probabilities[0, 5].item()
 
