@@ -187,7 +187,7 @@ df = pd.DataFrame(results)
 print("\nOCCLUSION COMPARISON")
 print("=" * 80)
 
-print(df.round(4).to_string(index=False))
+print(df.round(4).to_string(index = False))
 
 print("\nAVERAGE PROBABILITY CHANGES")
 print("=" * 80)
@@ -213,7 +213,7 @@ plt.bar(
     average_changes.values()
 )
 
-plt.axhline(0, linewidth=1)
+plt.axhline(0, linewidth = 1)
 plt.ylabel("Average Tiger Probability Change")
 plt.title("KatonCNNv2 - Occlusion Comparison")
 
