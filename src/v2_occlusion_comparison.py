@@ -187,7 +187,7 @@ df = pd.DataFrame(results)
 print("\nOCCLUSION COMPARISON")
 print("=" * 80)
 
-print(df.round(4).to_string(index =False))
+print(df.round(4).to_string(index = False))
 
 print("\nAVERAGE PROBABILITY CHANGES")
 print("=" * 80)
