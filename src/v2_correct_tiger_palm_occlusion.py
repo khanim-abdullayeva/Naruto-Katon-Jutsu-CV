@@ -109,7 +109,7 @@ for index in sample_indices:
         occluded_probs = torch.softmax(occluded_output, dim = 1)
 
     original_prediction = original_output.argmax(dim = 1).item()
-    occluded_prediction = occluded_output.argmax(dim=1).item()
+    occluded_prediction = occluded_output.argmax(dim = 1).item()
 
     original_tiger_prob = original_probs[0, TIGER_CLASS].item()
     occluded_tiger_prob = occluded_probs[0, TIGER_CLASS].item()
