@@ -41,7 +41,7 @@ model = KatonCNNv2().to(DEVICE)
 checkpoint = torch.load(
     CHECKPOINT_PATH,
     map_location = DEVICE,
-    weights_only=True
+    weights_only = True
 )
 
 model.load_state_dict(checkpoint)
