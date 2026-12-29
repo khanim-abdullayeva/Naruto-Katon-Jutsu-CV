@@ -54,7 +54,7 @@ model.eval()
 
 validation_data = torch.load(
     DATASET_PATH,
-    weights_only=True
+    weights_only = True
 )
 
 images = validation_data["images"]
