@@ -111,27 +111,27 @@ correct_stds = [
 x = np.arange(len(REGIONS))
 width = 0.35
 
-fig, ax = plt.subplots(figsize=(10, 6))
+fig, ax = plt.subplots(figsize = (10, 6))
 
 ax.bar(
     x - width / 2,
     misclassified_means,
     width,
-    yerr=misclassified_stds,
-    capsize=5,
-    label="Misclassified Tigers"
+    yerr = misclassified_stds,
+    capsize = 5,
+    label = "Misclassified Tigers"
 )
 
 ax.bar(
     x + width / 2,
     correct_means,
     width,
-    yerr=correct_stds,
-    capsize=5,
-    label="Correct Tigers"
+    yerr = correct_stds,
+    capsize = 5,
+    label = "Correct Tigers"
 )
 
-ax.axhline(y=0, linewidth=0.8)
+ax.axhline(y = 0, linewidth = 0.8)
 
 ax.set_title(
     "Tiger Occlusion Analysis: Correct vs Misclassified Predictions"
@@ -142,7 +142,7 @@ ax.set_xticks(x)
 ax.set_xticklabels(REGIONS)
 ax.legend()
 
-ax.grid(axis="y", alpha=0.3)
+ax.grid(axis = "y", alpha = 0.3)
 
 plt.tight_layout()
 
@@ -151,13 +151,13 @@ plt.tight_layout()
 # --------------------------------------------------
 
 output_dir = Path("results") / "occlusion_analysis"
-output_dir.mkdir(parents=True, exist_ok=True)
+output_dir.mkdir(parents = True, exist_ok = True)
 
 output_path = (
     output_dir / "v2_correct_vs_misclassified_occlusion_comparison.png"
 )
 
-plt.savefig(output_path, dpi=300, bbox_inches="tight")
+plt.savefig(output_path, dpi = 300, bbox_inches = "tight")
 
 print("\n" + "=" * 75)
 print(f"Chart saved to: {output_path}")
