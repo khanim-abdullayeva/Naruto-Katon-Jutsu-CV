@@ -142,9 +142,9 @@ def generate_gradcam(image_tensor, target_class):
     # Resize CAM to original image dimensions
     cam = torch.nn.functional.interpolate(
         cam,
-        size=(128, 128),
-        mode="bilinear",
-        align_corners=False
+        size = (128, 128),
+        mode = "bilinear",
+        align_corners = False
     )
 
     cam = cam.squeeze().cpu().numpy()
