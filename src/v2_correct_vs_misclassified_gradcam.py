@@ -17,7 +17,7 @@ DATA_PATH = Path("data/validation_dataset.pt")
 MODEL_PATH = Path("katon_cnn_v2.pth")
 
 OUTPUT_DIR = Path("results") / "gradcam_analysis"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+OUTPUT_DIR.mkdir(parents = True, exist_ok = True)
 
 OUTPUT_PATH = (
     OUTPUT_DIR / "v2_correct_vs_misclassified_gradcam.png"
