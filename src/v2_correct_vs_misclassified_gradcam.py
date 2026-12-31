@@ -352,7 +352,7 @@ fig.subplots_adjust(
 
 plt.savefig(
     OUTPUT_PATH,
-    dpi =300,
+    dpi = 300,
     bbox_inches = "tight"
 )
 
