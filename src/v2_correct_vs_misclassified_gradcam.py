@@ -201,7 +201,7 @@ for sample in samples:
     # Get model prediction
     with torch.no_grad():
         output = model(image_tensor.unsqueeze(0).to(DEVICE))
-        probabilities = torch.softmax(output, dim=1)[0]
+        probabilities = torch.softmax(output, dim = 1)[0]
 
         predicted_class = probabilities.argmax().item()
         predicted_probability = probabilities[predicted_class].item()
@@ -270,9 +270,9 @@ print("\nSample verification completed.")
 # --------------------------------------------------
 
 fig, axes = plt.subplots(
-    nrows=10,
-    ncols=3,
-    figsize=(13, 25)
+    nrows = 10,
+    ncols = 3,
+    figsize = (13, 25)
 )
 
 for row, result in enumerate(results):
@@ -294,26 +294,26 @@ for row, result in enumerate(results):
         f"{group}\nIndex: {index}\n"
         f"Prediction: {predicted_name}\n"
         f"Probability: {predicted_probability:.3f}",
-        rotation=0,
-        labelpad=75,
-        fontsize=8,
-        va="center"
+        rotation = 0,
+        labelpad = 75,
+        fontsize = 8,
+        va = "center"
     )
 
     # Tiger Grad-CAM
     axes[row, 1].imshow(image)
     axes[row, 1].imshow(
         result["tiger_cam"],
-        cmap="jet",
-        alpha=0.5
+        cmap = "jet",
+        alpha = 0.5
     )
 
     # Ram Grad-CAM
     axes[row, 2].imshow(image)
     axes[row, 2].imshow(
         result["ram_cam"],
-        cmap="jet",
-        alpha=0.5
+        cmap = "jet",
+        alpha = 0.5
     )
 
     for col in range(3):
@@ -329,31 +329,31 @@ column_titles = [
 for col, title in enumerate(column_titles):
     axes[0, col].set_title(
         title,
-        fontsize=13,
-        fontweight="bold",
-        pad=15
+        fontsize = 13,
+        fontweight = "bold",
+        pad = 15
     )
 
 fig.suptitle(
     "Correct vs Misclassified Tiger - Grad-CAM Comparison",
-    fontsize=16,
-    fontweight="bold",
-    y=0.995
+    fontsize = 16,
+    fontweight = "bold",
+    y = 0.995
 )
 
 fig.subplots_adjust(
-    left=0.19,
-    right=0.98,
-    top=0.96,
-    bottom=0.02,
-    hspace=0.12,
-    wspace=0.05
+    left = 0.19,
+    right = 0.98,
+    top = 0.96,
+    bottom = 0.02,
+    hspace = 0.12,
+    wspace = 0.05
 )
 
 plt.savefig(
     OUTPUT_PATH,
-    dpi=300,
-    bbox_inches="tight"
+    dpi = 300,
+    bbox_inches = "tight"
 )
 
 print("\n" + "=" * 65)
