@@ -114,14 +114,14 @@ hook_handle = target_layer.register_forward_hook(forward_hook)
 
 def generate_gradcam(image_tensor, target_class):
 
-    model.zero_grad(set_to_none=True)
+    model.zero_grad(set_to_none = True)
 
     input_tensor = image_tensor.unsqueeze(0).to(DEVICE)
 
     # Forward pass
     output = model(input_tensor)
 
-    probabilities = torch.softmax(output, dim=1)[0]
+    probabilities = torch.softmax(output, dim = 1)[0]
 
     # Backward pass for the selected class
     score = output[0, target_class]
@@ -131,10 +131,10 @@ def generate_gradcam(image_tensor, target_class):
     gradient = gradients[0].detach()
 
     # Average gradients spatially
-    weights = gradient.mean(dim=(2, 3), keepdim=True)
+    weights = gradient.mean(dim = (2, 3), keepdim = True)
 
     # Weighted sum of feature maps
-    cam = (weights * activation).sum(dim=1, keepdim=True)
+    cam = (weights * activation).sum(dim = 1, keepdim = True)
 
     # ReLU
     cam = torch.relu(cam)
