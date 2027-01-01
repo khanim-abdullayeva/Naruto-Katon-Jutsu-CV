@@ -35,8 +35,8 @@ print("Loading validation dataset...")
 
 validation_data = torch.load(
     "data/validation_dataset.pt",
-    map_location=DEVICE,
-    weights_only=True
+    map_location = DEVICE,
+    weights_only = True
 )
 
 images = validation_data["images"]
@@ -56,8 +56,8 @@ model = KatonCNNv2().to(DEVICE)
 model.load_state_dict(
     torch.load(
         "katon_cnn_v2.pth",
-        map_location=DEVICE,
-        weights_only=True
+        map_location = DEVICE,
+        weights_only = True
     )
 )
 
@@ -131,7 +131,7 @@ def select_samples(indices, count):
         0,
         len(indices) - 1,
         min(count, len(indices)),
-        dtype=int
+        dtype = int
     )
 
     return indices[positions]
@@ -142,9 +142,9 @@ def select_samples(indices, count):
 # --------------------------------------------------
 
 fig, axes = plt.subplots(
-    nrows=len(CONFUSION_PAIRS),
-    ncols=SAMPLES_PER_PAIR,
-    figsize=(20, 11)
+    nrows = len(CONFUSION_PAIRS),
+    ncols = SAMPLES_PER_PAIR,
+    figsize = (20, 11)
 )
 
 for row, (true_class, predicted_class) in enumerate(
@@ -178,7 +178,7 @@ for row, (true_class, predicted_class) in enumerate(
 
         ax.set_title(
             f"Index: {idx}",
-            fontsize=8
+            fontsize = 8
         )
 
         ax.axis("off")
@@ -186,26 +186,26 @@ for row, (true_class, predicted_class) in enumerate(
     axes[row, 0].set_ylabel(
         f"{CLASS_NAMES[true_class]}\n"
         f"→ {CLASS_NAMES[predicted_class]}",
-        fontsize=11,
-        fontweight="bold",
-        rotation=0,
-        labelpad=65,
-        va="center"
+        fontsize = 11,
+        fontweight = "bold",
+        rotation = 0,
+        labelpad = 65,
+        va = "center"
     )
 
 fig.suptitle(
     "V2 - Major Class Confusion Analysis",
-    fontsize=16,
-    fontweight="bold"
+    fontsize = 16,
+    fontweight = "bold"
 )
 
 fig.subplots_adjust(
-    left=0.12,
-    right=0.99,
-    top=0.92,
-    bottom=0.04,
-    hspace=0.35,
-    wspace=0.12
+    left = 0.12,
+    right = 0.99,
+    top = 0.92,
+    bottom = 0.04,
+    hspace = 0.35,
+    wspace = 0.12
 )
 
 plt.show()
