@@ -22,7 +22,7 @@ MODEL_PATH = Path("katon_cnn_v2.pth")
 TASK_PATH = Path("models/hand_landmarker.task")
 
 OUTPUT_DIR = Path("results") / "hand_region_analysis"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+OUTPUT_DIR.mkdir(parents = True, exist_ok = True)
 
 OUTPUT_PATH = (
     OUTPUT_DIR / "v2_hand_region_crops.png"
