@@ -62,8 +62,8 @@ print("Loading validation dataset...")
 
 validation_data = torch.load(
     DATA_PATH,
-    map_location=DEVICE,
-    weights_only=True
+    map_location = DEVICE,
+    weights_only = True
 )
 
 images = validation_data["images"]
