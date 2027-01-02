@@ -139,7 +139,7 @@ for true_class, predicted_class in CONFUSION_PAIRS:
         0,
         len(indices) - 1,
         min(SAMPLES_PER_PAIR, len(indices)),
-        dtype=int
+        dtype = int
     ) if len(indices) > 0 else []
 
     selected_indices = indices[positions]
@@ -163,12 +163,12 @@ for true_class, predicted_class in CONFUSION_PAIRS:
 print("\nInitializing MediaPipe Hand Landmarker...")
 
 base_options = python.BaseOptions(
-    model_asset_path=str(TASK_PATH)
+    model_asset_path = str(TASK_PATH)
 )
 
 options = vision.HandLandmarkerOptions(
     base_options = base_options,
-    running_mode =vision.RunningMode.IMAGE,
+    running_mode = vision.RunningMode.IMAGE,
     num_hands = 2,
     min_hand_detection_confidence = 0.5,
     min_hand_presence_confidence = 0.5
@@ -196,8 +196,8 @@ def detect_and_crop_hand(image_tensor):
     ).astype(np.uint8)
 
     mp_image = mp.Image(
-        image_format=mp.ImageFormat.SRGB,
-        data=image_uint8
+        image_format = mp.ImageFormat.SRGB,
+        data = image_uint8
     )
 
     detection_result = landmarker.detect(mp_image)
@@ -261,7 +261,7 @@ def detect_and_crop_hand(image_tensor):
     cropped = cv2.resize(
         cropped,
         (128, 128),
-        interpolation=cv2.INTER_AREA
+        interpolation = cv2.INTER_AREA
     )
 
     return cropped
@@ -339,9 +339,9 @@ if results:
 # --------------------------------------------------
 
 fig, axes = plt.subplots(
-    nrows=len(CONFUSION_PAIRS),
-    ncols=SAMPLES_PER_PAIR,
-    figsize=(20, 11)
+    nrows = len(CONFUSION_PAIRS),
+    ncols = SAMPLES_PER_PAIR,
+    figsize = (20, 11)
 )
 
 for row, (true_class, predicted_class) in enumerate(
@@ -370,9 +370,9 @@ for row, (true_class, predicted_class) in enumerate(
                 0.5,
                 0.5,
                 "No hand detected",
-                ha="center",
-                va="center",
-                fontsize=8
+                ha = "center",
+                va = "center",
+                fontsize = 8
             )
 
         else:
@@ -381,7 +381,7 @@ for row, (true_class, predicted_class) in enumerate(
 
         ax.set_title(
             f"Index: {result['index']}",
-            fontsize=8
+            fontsize = 8
         )
 
         ax.axis("off")
@@ -389,32 +389,32 @@ for row, (true_class, predicted_class) in enumerate(
     axes[row, 0].set_ylabel(
         f"{CLASS_NAMES[true_class]}\n"
         f"→ {CLASS_NAMES[predicted_class]}",
-        fontsize=10,
-        fontweight="bold",
-        rotation=0,
-        labelpad=65,
-        va="center"
+        fontsize = 10,
+        fontweight = "bold",
+        rotation = 0,
+        labelpad = 65,
+        va = "center"
     )
 
 fig.suptitle(
     "V2 - Hand Region Cropping Analysis",
-    fontsize=16,
-    fontweight="bold"
+    fontsize = 16,
+    fontweight = "bold"
 )
 
 fig.subplots_adjust(
-    left=0.12,
-    right=0.99,
-    top=0.92,
-    bottom=0.04,
-    hspace=0.35,
-    wspace=0.12
+    left = 0.12,
+    right = 0.99,
+    top = 0.92,
+    bottom = 0.04,
+    hspace = 0.35,
+    wspace = 0.12
 )
 
 plt.savefig(
     OUTPUT_PATH,
-    dpi=300,
-    bbox_inches="tight"
+    dpi = 300,
+    bbox_inches = "tight"
 )
 
 print("\n" + "=" * 65)
